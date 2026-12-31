@@ -6,27 +6,11 @@ on:
 jobs:
   build-oscam:
     runs-on: ubuntu-latest
+    container: muslcc/i686:mipsel-linux-muslsf
     steps:
-      - name: Instalar dependencias en Ubuntu
+      - name: Instalar herramientas base en contenedor Alpine
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential git wget upx-ucl
-
-      - name: Restaurar o descargar Toolchain Cruzado MIPS (con cache)
-        uses: actions/cache@v4
-        id: cache-toolchain
-        with:
-          path: mipsel-linux-muslsf-cross
-          key: musl-cc-mipsel-sf-v1
-
-      - name: Descargar Toolchain si no esta en cache
-        if: steps.cache-toolchain.outputs.cache-hit != 'true'
-        run: |
-          wget -q https://musl.cc
-          tar -xzf mipsel-linux-muslsf-cross.tgz
-
-      - name: Añadir Toolchain al PATH
-        run: echo "$PWD/mipsel-linux-muslsf-cross/bin" >> $GITHUB_PATH
+          apk add --no-cache bash build-base git upx
 
       - name: Descargar codigo fuente de OSCam
         run: |
@@ -35,7 +19,7 @@ jobs:
       - name: Configurar OSCam (Solo Cliente/Servidor CCcam + WebIF)
         working-directory: oscam-src
         run: |
-          ./config.sh --disable all \
+          bash ./config.sh --disable all \
             --enable WEBIF WITH_DEBUG \
             --enable MODULE_CCCAM MODULE_CCCSHARE
 
