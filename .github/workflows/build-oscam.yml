@@ -6,24 +6,27 @@ on:
 jobs:
   build-oscam:
     runs-on: ubuntu-latest
+    container: gitlab.com
+    defaults: { run: { shell: bash } }
     steps:
-      - name: Instalar dependencias en Ubuntu
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential git wget upx-ucl zstd
+      - uses: actions/checkout@v4
 
-      - name: Descargar Toolchain MIPS oficial de Padavan
+      - name: Descargar Toolchain MIPS de Padavan
         run: |
-          REPO="https://gitlab.com"
-          # Descarga el toolchain cruzado mipsel-linux-musl desde GitHub/GitLab Releases
-          wget -qO- "https://github.com" | tar -xJ
-          echo "$PWD/mipsel-linux-musl/bin" >> $GITHUB_PATH
+          sed -i 's|\r$||g' variables
+          . ./variables
+          mkdir -p toolchain
+          wget -qO- "$PADAVAN_TOOLCHAIN_URL" | tar -C toolchain --zstd -xf -
+          TC_BIN="$(find "$PWD/toolchain" -type f -name "mipsel-*-gcc" | head -n 1 | xargs dirname)"
+          TC_PREFIX="$(basename "$(ls "$TC_BIN"/mipsel-*-gcc | head -n 1)" | sed 's/gcc$//')"
+          echo "$TC_BIN" >> $GITHUB_PATH
+          echo "TC_PREFIX=$TC_PREFIX" >> $GITHUB_ENV
 
       - name: Descargar codigo fuente de OSCam
         run: |
-          H="https://streamboard.tv"
-          P="/common/oscam.git"
-          git clone --depth 1 "${H}${P}" oscam-src
+          HOST="https://streamboard.tv"
+          REPO="/common/oscam.git"
+          git clone --depth 1 "${HOST}${REPO}" oscam-src
 
       - name: Configurar OSCam (Solo Cliente/Servidor CCcam + WebIF)
         working-directory: oscam-src
@@ -36,14 +39,14 @@ jobs:
         working-directory: oscam-src
         run: |
           make -j$(nproc) \
-            CROSS=mipsel-linux-musl- \
+            CROSS="$TC_PREFIX" \
             CONF_DIR=/etc/storage/oscam \
             EXTRA_CFLAGS="-Os -ffunction-sections -fdata-sections" \
             EXTRA_LDFLAGS="-static -Wl,--gc-sections"
 
           BIN_FILE=$(ls Distribution/oscam-*)
-          mipsel-linux-musl-strip --strip-all "$BIN_FILE"
-          upx --best "$BIN_FILE"
+          ${TC_PREFIX}strip --strip-all "$BIN_FILE"
+          upx --best "$BIN_FILE" 2>/dev/null || true
           cp "$BIN_FILE" ../oscam-cccam-mipsel
           ls -lh ../oscam-cccam-mipsel
 
