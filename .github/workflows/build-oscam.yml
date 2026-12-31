@@ -25,6 +25,7 @@ jobs:
       - name: Descargar codigo fuente de OSCam
         run: |
           git config --global --add safe.directory '*'
+          git clone --depth 1 https://github.com oscam-src || \
           git clone --depth 1 https://streamboard.tv oscam-src
 
       - name: Configurar OSCam (Solo Cliente/Servidor CCcam + WebIF)
@@ -34,18 +35,17 @@ jobs:
             --enable WEBIF WITH_DEBUG \
             --enable MODULE_CCCAM MODULE_CCCSHARE
 
-      - name: Compilar OSCam estatico para MIPS
+      - name: Compilar OSCam para Padavan MIPS
         working-directory: oscam-src
         run: |
           make -j$(nproc) \
             CROSS="$TC_PREFIX" \
             CONF_DIR=/etc/storage/oscam \
             EXTRA_CFLAGS="-Os -ffunction-sections -fdata-sections" \
-            EXTRA_LDFLAGS="-static -Wl,--gc-sections"
+            EXTRA_LDFLAGS="-Wl,--gc-sections"
 
           BIN_FILE=$(ls Distribution/oscam-*)
           ${TC_PREFIX}strip --strip-all "$BIN_FILE"
-          upx --best "$BIN_FILE" 2>/dev/null || true
           cp "$BIN_FILE" ../oscam-cccam-mipsel
           ls -lh ../oscam-cccam-mipsel
 
