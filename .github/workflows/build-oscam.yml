@@ -6,12 +6,15 @@ on:
 jobs:
   build-oscam:
     runs-on: ubuntu-latest
-    container: gitlab.com
-    defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
 
-      - name: Descargar Toolchain MIPS de Padavan
+      - name: Instalar zstd y herramientas base
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git wget upx-ucl zstd
+
+      - name: Descargar Toolchain MIPS oficial de Padavan
         run: |
           sed -i 's|\r$||g' variables
           . ./variables
@@ -24,8 +27,9 @@ jobs:
 
       - name: Descargar codigo fuente de OSCam
         run: |
-          git config --global --add safe.directory '*'
-          git clone --depth 1 https://github.com oscam-src
+          D="git.streamboard.tv"
+          R="common/oscam.git"
+          git clone --depth 1 "https://${D}/${R}" oscam-src
 
       - name: Configurar OSCam (Solo Cliente/Servidor CCcam + WebIF)
         working-directory: oscam-src
