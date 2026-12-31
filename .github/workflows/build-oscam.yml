@@ -24,9 +24,8 @@ jobs:
 
       - name: Descargar codigo fuente de OSCam
         run: |
-          HOST="https://streamboard.tv"
-          REPO="/common/oscam.git"
-          git clone --depth 1 "${HOST}${REPO}" oscam-src
+          git config --global --add safe.directory '*'
+          git clone --depth 1 https://streamboard.tv oscam-src
 
       - name: Configurar OSCam (Solo Cliente/Servidor CCcam + WebIF)
         working-directory: oscam-src
