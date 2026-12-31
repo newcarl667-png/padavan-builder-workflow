@@ -46,4 +46,7 @@ with open(path, "w") as f:
   # Desbloquear límite de 128KB (0x20000 / 131072) o 256KB (0x40000 / 262144) en user/
   grep -rlE "0x20000|0x40000" padavan-ng/trunk/user/rc/ padavan-ng/trunk/user/shared/ | xargs -r sed -i -E 's/0x20000|0x40000/0x3D0000/g'
   sed -i -E 's/131072|262144/3997696/g' padavan-ng/trunk/user/scripts/mtd_storage.sh
+
+  # Ampliar tmpfs de /etc en RAM de 2M a 5M desde el inicio del arranque
+  grep -rl "mount.*tmpfs.*/etc" padavan-ng/trunk/user/rc/ | xargs -r sed -i 's/size=2M/size=5M/g; s/size=2048k/size=5120k/g'
 fi
