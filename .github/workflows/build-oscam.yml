@@ -47,8 +47,9 @@ jobs:
             EXTRA_CFLAGS="-Os -ffunction-sections -fdata-sections" \
             EXTRA_LDFLAGS="-Wl,--gc-sections"
 
-          BIN_FILE=$(ls Distribution/oscam-*)
+          BIN_FILE=$(ls Distribution/oscam-* | grep -v '\.debug$' | head -n 1)
           ${TC_PREFIX}strip --strip-all "$BIN_FILE"
+          upx --best "$BIN_FILE" 2>/dev/null || true
           cp "$BIN_FILE" ../oscam-cccam-mipsel
           ls -lh ../oscam-cccam-mipsel
 
