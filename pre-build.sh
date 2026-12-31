@@ -1,5 +1,4 @@
 #!/bin/bash
-set -e
 
 if [[ "$CONFIG_FIRMWARE_PRODUCT_ID" == *"WR840N"* ]]; then
   PART_LINK="padavan-ng/trunk/configs/boards/$CONFIG_VENDOR/$CONFIG_FIRMWARE_PRODUCT_ID/partitions.config"
@@ -39,7 +38,7 @@ assert n1 == 1 and n2 == 1 and n3 == 1, f"Fallo al parchear: n1={n1}, n2={n2}, n
 
 with open(path, "w") as f:
     f.write(text)
-' "$PART_FILE"
+' "$PART_FILE" || exit 1
 
   echo ">>> Nuevo contenido de $PART_FILE:"
   cat "$PART_FILE"
